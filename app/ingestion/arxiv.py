@@ -1,6 +1,8 @@
 import requests
 import xml.etree.ElementTree as ET
 from app.processing.metadata import normalize_arxiv_paper
+from app.retrieval.vector_store import FaissVectorStore
+from app.retrieval.query_engine import SimpleQueryEngine
 
 
 ARXIV_API_URL = "http://export.arxiv.org/api/query"
@@ -42,18 +44,26 @@ def fetch_rag_papers(max_results: int = 5):
     return papers
 
 
+
+
 if __name__ == "__main__":
-    raw_papers = fetch_rag_papers(3)
+    raw_papers = fetch_rag_papers(10)
 
     normalized_docs = [
         normalize_arxiv_paper(p) for p in raw_papers
     ]
 
-    for doc in normalized_docs:
+    store = FaissVectorStore()
+    store.add_documents(normalized_docs)
+
+    query = "evaluation frameworks for LLM reasoning"
+
+    results = store.semantic_search(query, top_k=3)
+
+    print(f"\nSemantic search results for: '{query}'\n")
+
+    for doc in results:
         print("=" * 80)
-        print("Source:", doc.source)
         print("Title:", doc.title)
         print("Published:", doc.published)
         print("URL:", doc.url)
-        print("Summary:", doc.summary[:300], "...")
-
