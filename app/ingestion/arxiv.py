@@ -1,5 +1,6 @@
 import requests
 import xml.etree.ElementTree as ET
+from app.processing.metadata import normalize_arxiv_paper
 
 
 ARXIV_API_URL = "http://export.arxiv.org/api/query"
@@ -42,10 +43,17 @@ def fetch_rag_papers(max_results: int = 5):
 
 
 if __name__ == "__main__":
-    papers = fetch_rag_papers(3)
-    for p in papers:
+    raw_papers = fetch_rag_papers(3)
+
+    normalized_docs = [
+        normalize_arxiv_paper(p) for p in raw_papers
+    ]
+
+    for doc in normalized_docs:
         print("=" * 80)
-        print("Title:", p["title"])
-        print("Published:", p["published"])
-        print("Link:", p["link"])
-        print("Summary:", p["summary"][:300], "...")
+        print("Source:", doc.source)
+        print("Title:", doc.title)
+        print("Published:", doc.published)
+        print("URL:", doc.url)
+        print("Summary:", doc.summary[:300], "...")
+
